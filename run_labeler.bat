@@ -5,7 +5,6 @@ echo   WelVision YOLO Data Labeller
 echo ===================================================
 echo.
 
-REM Check if Python is installed
 python --version >nul 2>&1
 if errorlevel 1 (
     echo ERROR: Python is not installed or not in PATH
@@ -14,7 +13,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM Check if requirements are installed
 python -c "import ultralytics, mysql.connector, cv2" >nul 2>&1
 if errorlevel 1 (
     echo Installing required packages...
@@ -26,7 +24,6 @@ if errorlevel 1 (
     )
 )
 
-REM Check if database is configured
 python -c "from config import DATABASE_CONFIG; assert DATABASE_CONFIG['password'] != '', 'Password not set'" >nul 2>&1
 if errorlevel 1 (
     echo.
@@ -39,7 +36,6 @@ if errorlevel 1 (
 echo Starting WelVision YOLO Data Labeller...
 echo.
 
-REM Create datasets directory if it doesn't exist
 if not exist "datasets" mkdir datasets
 
 python main.py

@@ -22,7 +22,6 @@ class StatusBar:
         )
         self.status_label.pack(side=tk.LEFT, padx=5)
         
-        # Progress bar
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(
             self.frame,
@@ -53,7 +52,6 @@ class ModelSelectionFrame:
         self.frame = tk.LabelFrame(parent, text="🤖 Model Selection", padx=10, pady=10)
         self.load_callback = load_callback
         
-        # Model selection
         self.model_var = tk.StringVar()
         self.model_combo = ttk.Combobox(
             self.frame, 
@@ -63,7 +61,6 @@ class ModelSelectionFrame:
         )
         self.model_combo.pack(side=tk.LEFT, padx=(0, 10))
         
-        # Load button
         self.load_btn = tk.Button(
             self.frame,
             text="📥 Load Model",
@@ -71,7 +68,6 @@ class ModelSelectionFrame:
         )
         self.load_btn.pack(side=tk.LEFT)
         
-        # Status label
         self.status_var = tk.StringVar()
         self.status_var.set("No model loaded")
         self.status_label = tk.Label(
@@ -124,7 +120,6 @@ class DatasetSelectionFrame:
         self.select_callback = select_callback
         self.create_callback = create_callback
         
-        # Dataset selection
         self.dataset_var = tk.StringVar()
         self.dataset_combo = ttk.Combobox(
             self.frame,
@@ -134,7 +129,6 @@ class DatasetSelectionFrame:
         )
         self.dataset_combo.pack(side=tk.LEFT, padx=(0, 10))
         
-        # Select button
         self.select_btn = tk.Button(
             self.frame,
             text="📂 Select",
@@ -142,7 +136,6 @@ class DatasetSelectionFrame:
         )
         self.select_btn.pack(side=tk.LEFT, padx=(0, 5))
         
-        # Create button
         self.create_btn = tk.Button(
             self.frame,
             text="➕ Create New",
@@ -150,7 +143,6 @@ class DatasetSelectionFrame:
         )
         self.create_btn.pack(side=tk.LEFT)
         
-        # Info label
         self.info_var = tk.StringVar()
         self.info_var.set("No dataset selected")
         self.info_label = tk.Label(
@@ -182,7 +174,7 @@ class DatasetSelectionFrame:
         """Get currently selected dataset name"""
         selected = self.dataset_var.get()
         if selected and '(' in selected:
-            return selected.split(' (')[0]  # Extract name before image count
+            return selected.split(' (')[0]
         return selected
     
     def set_info(self, text, color="black"):
@@ -201,7 +193,6 @@ class ImageCanvas:
     def __init__(self, parent, width=800, height=600):
         self.frame = tk.Frame(parent)
         
-        # Create canvas with scrollbars
         self.canvas = tk.Canvas(
             self.frame,
             bg="white",
@@ -210,7 +201,6 @@ class ImageCanvas:
             scrollregion=(0, 0, width, height)
         )
         
-        # Scrollbars
         self.h_scrollbar = tk.Scrollbar(self.frame, orient=tk.HORIZONTAL, command=self.canvas.xview)
         self.v_scrollbar = tk.Scrollbar(self.frame, orient=tk.VERTICAL, command=self.canvas.yview)
         
@@ -219,21 +209,17 @@ class ImageCanvas:
             yscrollcommand=self.v_scrollbar.set
         )
         
-        # Grid layout
         self.canvas.grid(row=0, column=0, sticky="nsew")
         self.h_scrollbar.grid(row=1, column=0, sticky="ew")
         self.v_scrollbar.grid(row=0, column=1, sticky="ns")
         
-        # Configure grid weights
         self.frame.grid_rowconfigure(0, weight=1)
         self.frame.grid_columnconfigure(0, weight=1)
         
-        # Image variables
         self.current_image = None
         self.image_id = None
         self.scale_factor = 1.0
         
-        # Bind mouse events
         self.canvas.bind("<Button-1>", self._on_click)
         self.canvas.bind("<B1-Motion>", self._on_drag)
         self.canvas.bind("<ButtonRelease-1>", self._on_release)
@@ -244,13 +230,10 @@ class ImageCanvas:
         try:
             from PIL import Image, ImageTk
             
-            # Load image
             self.current_image = Image.open(image_path)
             
-            # Create PhotoImage
             self.photo_image = ImageTk.PhotoImage(self.current_image)
             
-            # Clear canvas and add image
             self.canvas.delete("all")
             self.image_id = self.canvas.create_image(
                 0, 0, 
@@ -258,7 +241,6 @@ class ImageCanvas:
                 image=self.photo_image
             )
             
-            # Update scroll region
             self.canvas.configure(scrollregion=self.canvas.bbox("all"))
             
             return True
@@ -295,24 +277,19 @@ class ImageCanvas:
     
     def _on_click(self, event):
         """Handle mouse click"""
-        # Convert canvas coordinates to image coordinates
         canvas_x = self.canvas.canvasx(event.x)
         canvas_y = self.canvas.canvasy(event.y)
-        # Implement annotation logic here
     
     def _on_drag(self, event):
         """Handle mouse drag"""
-        # Implement drag logic here
         pass
     
     def _on_release(self, event):
         """Handle mouse release"""
-        # Implement release logic here
         pass
     
     def _on_mousewheel(self, event):
         """Handle mouse wheel for zooming"""
-        # Implement zoom logic here
         pass
     
     def pack(self, **kwargs):
@@ -331,13 +308,11 @@ class ProgressDialog:
         self.dialog = tk.Toplevel(parent)
         self.dialog.title(title)
         self.dialog.resizable(False, False)
-        self.dialog.grab_set()  # Make dialog modal
+        self.dialog.grab_set()
         
-        # Center the dialog
         self.dialog.geometry("400x150")
         self.dialog.transient(parent)
         
-        # Message label
         self.message_var = tk.StringVar()
         self.message_var.set(message)
         self.message_label = tk.Label(
@@ -347,7 +322,6 @@ class ProgressDialog:
         )
         self.message_label.pack(pady=20)
         
-        # Progress bar
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(
             self.dialog,
@@ -357,7 +331,6 @@ class ProgressDialog:
         )
         self.progress_bar.pack(pady=10)
         
-        # Cancel button
         self.cancelled = False
         self.cancel_btn = tk.Button(
             self.dialog,

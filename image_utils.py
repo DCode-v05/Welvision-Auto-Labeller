@@ -35,14 +35,13 @@ class ImageProcessor:
     @staticmethod
     def resize_image(image, target_width=None, target_height=None, maintain_aspect=True):
         """Resize image while optionally maintaining aspect ratio"""
-        if isinstance(image, np.ndarray):  # OpenCV image
+        if isinstance(image, np.ndarray):
             h, w = image.shape[:2]
-        else:  # PIL image
+        else:
             w, h = image.size
         
         if target_width and target_height:
             if maintain_aspect:
-                # Calculate scaling factor
                 scale_w = target_width / w
                 scale_h = target_height / h
                 scale = min(scale_w, scale_h)
@@ -63,24 +62,21 @@ class ImageProcessor:
         else:
             return image
         
-        if isinstance(image, np.ndarray):  # OpenCV image
+        if isinstance(image, np.ndarray):
             return cv2.resize(image, (new_w, new_h))
-        else:  # PIL image
+        else:
             return image.resize((new_w, new_h), Image.Resampling.LANCZOS)
     
     @staticmethod
     def convert_cv2_to_pil(cv2_image):
         """Convert OpenCV image to PIL image"""
-        # Convert BGR to RGB
         rgb_image = cv2.cvtColor(cv2_image, cv2.COLOR_BGR2RGB)
         return Image.fromarray(rgb_image)
     
     @staticmethod
     def convert_pil_to_cv2(pil_image):
         """Convert PIL image to OpenCV image"""
-        # Convert to numpy array
         rgb_array = np.array(pil_image)
-        # Convert RGB to BGR
         return cv2.cvtColor(rgb_array, cv2.COLOR_RGB2BGR)
     
     @staticmethod
@@ -119,15 +115,13 @@ class ImageProcessor:
         if not os.path.exists(file_path):
             return False, "File does not exist"
         
-        # Check extension
         ext = os.path.splitext(file_path)[1].lower()
         if ext not in valid_extensions:
             return False, f"Unsupported file type: {ext}"
         
-        # Try to open the image
         try:
             with Image.open(file_path) as img:
-                img.verify()  # Verify it's a valid image
+                img.verify()
             return True, "Valid image file"
         except Exception as e:
             return False, f"Invalid image file: {e}"
@@ -137,10 +131,8 @@ class ImageProcessor:
         """Draw bounding box on image (OpenCV format)"""
         x1, y1, x2, y2 = bbox
         
-        # Draw rectangle
         cv2.rectangle(image, (int(x1), int(y1)), (int(x2), int(y2)), color, thickness)
         
-        # Draw label if provided
         if label:
             label_size = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, thickness)[0]
             cv2.rectangle(
@@ -168,10 +160,8 @@ class ImageProcessor:
         draw = ImageDraw.Draw(image)
         x1, y1, x2, y2 = bbox
         
-        # Draw rectangle
         draw.rectangle([x1, y1, x2, y2], outline=color, width=width)
         
-        # Draw label if provided
         if label:
             try:
                 from PIL import ImageFont
@@ -192,7 +182,6 @@ class ImageProcessor:
             if not isinstance(image, Image.Image):
                 image = Image.fromarray(image)
             
-            # Apply enhancements
             if brightness != 1.0:
                 enhancer = ImageEnhance.Brightness(image)
                 image = enhancer.enhance(brightness)
@@ -217,12 +206,10 @@ class ImageProcessor:
             rows, cols = grid_size
             cell_width, cell_height = cell_size
             
-            # Create blank canvas
             grid_width = cols * cell_width
             grid_height = rows * cell_height
             grid_image = Image.new('RGB', (grid_width, grid_height), 'white')
             
-            # Place images in grid
             for i, image_path in enumerate(image_paths[:rows * cols]):
                 row = i // cols
                 col = i % cols
@@ -232,7 +219,6 @@ class ImageProcessor:
                         img = Image.open(image_path)
                         img.thumbnail(cell_size, Image.Resampling.LANCZOS)
                         
-                        # Center image in cell
                         x_offset = col * cell_width + (cell_width - img.width) // 2
                         y_offset = row * cell_height + (cell_height - img.height) // 2
                         
@@ -254,13 +240,11 @@ class AnnotationUtils:
         """Convert YOLO format to bounding box coordinates"""
         x_center, y_center, width, height = yolo_coords
         
-        # Convert normalized coordinates to absolute
         x_center_abs = x_center * image_width
         y_center_abs = y_center * image_height
         width_abs = width * image_width
         height_abs = height * image_height
         
-        # Calculate bounding box corners
         x1 = x_center_abs - width_abs / 2
         y1 = y_center_abs - height_abs / 2
         x2 = x_center_abs + width_abs / 2
@@ -273,13 +257,11 @@ class AnnotationUtils:
         """Convert bounding box coordinates to YOLO format"""
         x1, y1, x2, y2 = bbox_coords
         
-        # Calculate center and dimensions
         width = x2 - x1
         height = y2 - y1
         x_center = x1 + width / 2
         y_center = y1 + height / 2
         
-        # Normalize coordinates
         x_center_norm = x_center / image_width
         y_center_norm = y_center / image_height
         width_norm = width / image_width
@@ -305,18 +287,16 @@ class AnnotationUtils:
         x1_1, y1_1, x2_1, y2_1 = bbox1
         x1_2, y1_2, x2_2, y2_2 = bbox2
         
-        # Calculate intersection area
         x1_inter = max(x1_1, x1_2)
         y1_inter = max(y1_1, y1_2)
         x2_inter = min(x2_1, x2_2)
         y2_inter = min(y2_1, y2_2)
         
         if x2_inter <= x1_inter or y2_inter <= y1_inter:
-            return 0.0  # No intersection
+            return 0.0
         
         intersection = (x2_inter - x1_inter) * (y2_inter - y1_inter)
         
-        # Calculate union area
         area1 = (x2_1 - x1_1) * (y2_1 - y1_1)
         area2 = (x2_2 - x1_2) * (y2_2 - y1_2)
         union = area1 + area2 - intersection
@@ -329,11 +309,9 @@ class AnnotationUtils:
         if not boxes:
             return []
         
-        # Sort boxes by confidence (if available) or area
-        if len(boxes[0]) > 4:  # Has confidence score
+        if len(boxes[0]) > 4:
             boxes = sorted(boxes, key=lambda x: x[4], reverse=True)
         else:
-            # Sort by area (larger boxes first)
             boxes = sorted(boxes, key=lambda x: (x[2] - x[0]) * (x[3] - x[1]), reverse=True)
         
         filtered_boxes = []
@@ -342,7 +320,6 @@ class AnnotationUtils:
             current_box = boxes.pop(0)
             filtered_boxes.append(current_box)
             
-            # Remove overlapping boxes
             boxes = [box for box in boxes 
                     if AnnotationUtils.calculate_iou(current_box[:4], box[:4]) < iou_threshold]
         

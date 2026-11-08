@@ -37,7 +37,6 @@ class RoboflowManager:
             return False, "Not initialized"
         
         try:
-            # Try to get workspace info
             workspace_info = {
                 'id': getattr(self.workspace, 'id', 'Unknown'),
                 'name': getattr(self.workspace, 'name', 'Unknown')
@@ -59,7 +58,7 @@ class RoboflowManager:
                 project_info = {
                     'id': getattr(project, 'id', 'Unknown'),
                     'name': getattr(project, 'name', 'Unknown'),
-                    'slug': getattr(project, 'id', 'Unknown')  # In Roboflow, id is often the slug
+                    'slug': getattr(project, 'id', 'Unknown')
                 }
                 project_list.append(project_info)
             
@@ -105,7 +104,6 @@ class RoboflowManager:
             import yaml
             from PIL import Image
             
-            # Load dataset configuration
             with open(data_yaml_file, 'r') as f:
                 data_config = yaml.safe_load(f)
             
@@ -116,12 +114,10 @@ class RoboflowManager:
             if not os.path.exists(images_dir):
                 raise Exception(f"Images directory not found: {images_dir}")
             
-            # Get project
             project = self.get_project(project_id)
             if not project:
                 raise Exception(f"Project not found: {project_id}")
             
-            # Get image files
             image_files = [f for f in os.listdir(images_dir) 
                           if f.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp'))]
             
@@ -138,17 +134,14 @@ class RoboflowManager:
                 try:
                     image_path = os.path.join(images_dir, image_file)
                     
-                    # Check if corresponding label file exists
                     label_file = os.path.splitext(image_file)[0] + '.txt'
                     label_path = os.path.join(labels_dir, label_file)
                     
                     if os.path.exists(label_path):
-                        # Convert YOLO annotation to Roboflow format
                         annotations = self._convert_yolo_annotation_to_roboflow(
                             label_path, image_path, data_config.get('names', [])
                         )
                         
-                        # Upload with annotations
                         project.upload(
                             image_path=image_path,
                             annotation_path=label_path,
@@ -156,7 +149,6 @@ class RoboflowManager:
                             split="train"
                         )
                     else:
-                        # Upload without annotations
                         project.upload(
                             image_path=image_path,
                             split="train"
@@ -191,7 +183,6 @@ class RoboflowManager:
             if progress_callback:
                 progress_callback("Starting workspace dataset upload...")
             
-            # Validate dataset structure
             coco_file = os.path.join(dataset_path, "annotations.json")
             images_dir = os.path.join(dataset_path, "images")
             
@@ -201,14 +192,12 @@ class RoboflowManager:
             if not os.path.exists(images_dir):
                 raise Exception(f"Images directory not found: {images_dir}")
             
-            # Create unique batch name
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             batch_name = f"upload_{timestamp}"
             
             if progress_callback:
                 progress_callback(f"Uploading with batch name: {batch_name}")
             
-            # Upload dataset
             result = self.workspace.upload_dataset(
                 dataset_format="coco",
                 dataset_location=dataset_path,
@@ -231,7 +220,6 @@ class RoboflowManager:
         try:
             from PIL import Image
             
-            # Get image dimensions
             with Image.open(image_path) as img:
                 img_width, img_height = img.size
             
@@ -247,13 +235,11 @@ class RoboflowManager:
                         width = float(parts[3])
                         height = float(parts[4])
                         
-                        # Convert normalized coordinates to absolute
                         abs_x = x_center * img_width
                         abs_y = y_center * img_height
                         abs_width = width * img_width
                         abs_height = height * img_height
                         
-                        # Calculate bounding box corners
                         x_min = abs_x - (abs_width / 2)
                         y_min = abs_y - (abs_height / 2)
                         x_max = abs_x + (abs_width / 2)

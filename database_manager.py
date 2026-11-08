@@ -56,23 +56,18 @@ class DatabaseManager:
     def check_and_create_database(self):
         """Check if database exists and create tables if needed"""
         try:
-            # Connect without database first
             if not self.connect_without_db():
                 return False
             
             cursor = self.connection.cursor()
             
-            # Check if database exists
             cursor.execute("SHOW DATABASES LIKE %s", (self.database,))
             if not cursor.fetchone():
-                # Create database
                 cursor.execute(f"CREATE DATABASE {self.database}")
                 print(f"Created database: {self.database}")
             
-            # Switch to the database
             cursor.execute(f"USE {self.database}")
             
-            # Check and create ai_models table (renamed from models)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS ai_models (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -85,7 +80,6 @@ class DatabaseManager:
                 )
             """)
             
-            # Check and create datasets table
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS datasets (
                     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -119,7 +113,6 @@ class DatabaseManager:
             all_models = cursor.fetchall()
             cursor.close()
             
-            # Filter models to only include those with existing files
             available_models = []
             for model in all_models:
                 if os.path.exists(model['path']):

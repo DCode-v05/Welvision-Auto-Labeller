@@ -21,7 +21,6 @@ def create_tables(connection):
     try:
         cursor = connection.cursor()
 
-        # Create ai_models table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS ai_models (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -34,7 +33,6 @@ def create_tables(connection):
             )
         """)
 
-        # Create datasets table
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS datasets (
                 id INT AUTO_INCREMENT PRIMARY KEY,

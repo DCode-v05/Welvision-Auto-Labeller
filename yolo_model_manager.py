@@ -23,17 +23,15 @@ class YOLOModelManager:
         print("🔍 Detecting optimal device for YOLO inference...")
         
         try:
-            # Check for CUDA GPU first
             if torch.cuda.is_available():
                 gpu_count = torch.cuda.device_count()
                 gpu_name = torch.cuda.get_device_name(0)
-                gpu_memory = torch.cuda.get_device_properties(0).total_memory // (1024**3)  # GB
+                gpu_memory = torch.cuda.get_device_properties(0).total_memory // (1024**3)
                 
                 print(f"🔥 NVIDIA GPU detected: {gpu_name}")
                 print(f"   📊 GPU Memory: {gpu_memory}GB")
                 print(f"   🔢 GPU Count: {gpu_count}")
                 
-                # Test if CUDA is actually working
                 try:
                     test_tensor = torch.randn(1, 3, 640, 640).cuda()
                     del test_tensor
@@ -49,7 +47,6 @@ class YOLOModelManager:
                     print(f"⚠️ CUDA test failed: {cuda_error}")
                     print("🔄 Falling back to CPU processing")
             
-            # Check for Apple Silicon MPS
             elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
                 print("🍎 Apple Silicon GPU (MPS) detected")
                 return {
@@ -59,7 +56,6 @@ class YOLOModelManager:
                     'count': 1
                 }
             
-            # Fall back to CPU
             else:
                 import psutil
                 cpu_count = psutil.cpu_count()
@@ -96,7 +92,6 @@ class YOLOModelManager:
             self.model = YOLO(model_path)
             self.model_path = model_path
             
-            # Move model to optimal device
             device_info = self.optimal_device
             self.model.to(device_info['device'])
             self.device = device_info['device']
@@ -114,13 +109,11 @@ class YOLOModelManager:
             return False
         
         try:
-            # Create a dummy image path for testing (use any existing image)
-            test_image_path = "yolov8n.pt"  # Fallback to model file if no image available
+            test_image_path = "yolov8n.pt"
             
             if not hasattr(self, 'model') or self.model is None:
                 return False
                 
-            # Try CUDA inference
             if torch.cuda.is_available():
                 print("🧪 Testing CUDA inference...")
                 _ = self.model(test_image_path, device='cuda', verbose=False)
@@ -143,7 +136,6 @@ class YOLOModelManager:
             raise ValueError("No model loaded")
         
         try:
-            # Perform inference with device-specific optimizations
             results = self.model(
                 source=image_path,
                 conf=conf,
@@ -162,7 +154,6 @@ class YOLOModelManager:
             self.device = 'cpu'
             self.model.to('cpu')
             
-            # Retry with CPU
             results = self.model(
                 source=image_path,
                 conf=conf,
